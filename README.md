@@ -1,7 +1,7 @@
 # mysubsurface
 
 Subsurface Cloud に記録したダイビングログを静的 HTML として公開するビューア。  
-毎日自動ビルドし、さくらのレンタルサーバへ FTP デプロイする。
+GitHub Actions で毎日自動ビルドし、GitHub Pages で公開する。
 
 ## 概要
 
@@ -14,11 +14,11 @@ src/generate.py   — Jinja2 テンプレートで静的 HTML 生成
 src/templates/    — HTML テンプレート群
         ↓
 public/           — 生成済み静的ファイル（.gitignore 対象）
-        ↓ FTP
-さくらのレンタルサーバ ./mysubsurface/
+        ↓ GitHub Pages
+公開サイト
 ```
 
-GitHub Actions が毎日 JST 11:00 にこの一連の流れを自動実行する。
+GitHub Actions が毎日 JST 07:00 と 19:00、および手動実行でこの一連の流れを実行する。
 
 ## 機能
 
@@ -93,9 +93,6 @@ python -m http.server 8000 --directory public
 |---|---|
 | `SUBSURFACE_EMAIL` | Subsurface Cloud のメールアドレス |
 | `SUBSURFACE_PASSWORD` | Subsurface Cloud のパスワード |
-| `SAKURA_FTP_HOST` | さくらのサーバの FTP ホスト名 |
-| `SAKURA_FTP_USER` | FTP ユーザー名 |
-| `SAKURA_FTP_PASSWORD` | FTP パスワード |
 
 GitHub リポジトリの **Settings → Secrets and variables → Actions** に登録する。
 
@@ -103,9 +100,9 @@ GitHub リポジトリの **Settings → Secrets and variables → Actions** に
 
 `.github/workflows/build-deploy.yml` により以下を自動実行する。
 
-- トリガー: 毎日 JST 11:00（cron `0 2 * * *`）および手動実行（`workflow_dispatch`）
+- トリガー: 毎日 JST 07:00（cron `0 22 * * *`）、19:00（cron `0 10 * * *`）および手動実行（`workflow_dispatch`）
 - ビルド環境: ubuntu-latest / Python 3.12
-- デプロイ先: さくらのサーバ `./mysubsurface/`（[FTP-Deploy-Action](https://github.com/SamKirkland/FTP-Deploy-Action) を使用）
+- デプロイ先: GitHub Pages
 
 ## Subsurface Cloud のデータ形式
 
@@ -160,29 +157,19 @@ GitHub リポジトリの **Settings → Secrets and variables → Actions** に
 |---|---|
 | `SUBSURFACE_EMAIL` | Subsurface Cloud のメールアドレス |
 | `SUBSURFACE_PASSWORD` | Subsurface Cloud のパスワード |
-| `SAKURA_FTP_HOST` | さくらサーバの FTP ホスト名 |
-| `SAKURA_FTP_USER` | FTP ユーザー名 |
-| `SAKURA_FTP_PASSWORD` | FTP パスワード |
 
-### 4. さくらのサーバ側の準備
+### 4. GitHub Pages の設定
 
-FTP でログインし、デプロイ先ディレクトリが存在することを確認:
-
-```
-./mysubsurface/   ← このディレクトリが存在すること
-```
-
-存在しない場合はあらかじめ作成しておく。
+GitHub リポジトリの **Settings → Pages → Build and deployment** で、Source を **GitHub Actions** に設定する。
 
 ### 5. GitHub Actions の初回実行
 
 GitHub リポジトリの **Actions タブ → Build and Deploy → Run workflow** で手動実行。  
-ログが全ステップ ✅ になれば完了。
+実行が成功すると GitHub Pages に公開される。
 
 ### 6. 公開 URL の確認
 
-さくらのサーバの公開 URL（例: `https://yourname.sakura.ne.jp/mysubsurface/`）で  
-`index.html` が表示されることを確認。
+**Settings → Pages** に表示される URL（例: `https://sakagami333.github.io/mysubsurface/`）で `index.html` が表示されることを確認。
 
 ---
 
@@ -192,7 +179,7 @@ GitHub リポジトリの **Actions タブ → Build and Deploy → Run workflow
 
 | フェーズ | 内容 |
 |---|---|
-| 初期構成 | fetch / parse / generate パイプライン、GitHub Actions、FTP デプロイ |
+| 初期構成 | fetch / parse / generate パイプライン、GitHub Actions、GitHub Pages デプロイ |
 | Phase 1 | ローカルビルド初回動作確認（`python3 src/build.py`）|
 | Phase 2 | 深度グラフ拡張（残圧・デコ・水温チャート）、詳細情報カード追加 |
 | Phase 3 | ダイビングNo取得（`Dive-NNN` ファイル名）、URL を No に一致（`dive-1000.html`）|
