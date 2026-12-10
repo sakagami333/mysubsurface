@@ -67,10 +67,13 @@ URL はダイビングNo と一致（例: `dive-1000.html`）
 │   └── templates/
 │       ├── index.html  # ダイブ一覧
 │       └── dive.html   # 個別ダイブ詳細（Chart.js グラフ付き）
+├── tests/
+│   └── smoke_test.py   # ログ解析・SAC 計算・HTML 生成の自動テスト
 ├── public/             # ビルド出力（git 管理外）
 ├── requirements.txt
 └── .github/workflows/
-    └── build-deploy.yml
+    ├── build-deploy.yml
+    └── tests.yml       # push / pull request 時の自動テスト
 ```
 
 ## ローカルでの実行
@@ -78,6 +81,9 @@ URL はダイビングNo と一致（例: `dive-1000.html`）
 ```bash
 # 依存インストール
 pip install -r requirements.txt
+
+# 自動テスト（認証情報や外部サービス不要）
+python tests/smoke_test.py
 
 # ビルド（環境変数が必要）
 SUBSURFACE_EMAIL=you@example.com SUBSURFACE_PASSWORD=yourpassword python src/build.py
@@ -103,6 +109,10 @@ GitHub リポジトリの **Settings → Secrets and variables → Actions** に
 - トリガー: 毎日 JST 07:00（cron `0 22 * * *`）、19:00（cron `0 10 * * *`）および手動実行（`workflow_dispatch`）
 - ビルド環境: ubuntu-latest / Python 3.12
 - デプロイ先: GitHub Pages
+
+## 自動テスト
+
+`tests/smoke_test.py` はログのパース、月またぎの日付、SAC 計算、HTML 生成を確認する。GitHub Actions の `.github/workflows/tests.yml` が push と pull request ごとにテストを実行する。ローカルでも `python tests/smoke_test.py` で実行できる。
 
 ## Subsurface Cloud のデータ形式
 
